@@ -1,25 +1,52 @@
 import unittest
-import tempfile
-import os
-import task_manager
+from task_manager import add_task,complete_task,delete_task
 
+class Todotest(unittest.TestCase):
+    def setUp(self):
+        self.tasks = []
 
-class TestTodo(unittest.TestCase):
+    def test_add_task(self):
+        result = add_task(self.tasks, "学习Python")
 
-    def test_load_empty_file(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            path = os.path.join(tmp, "tasks.json")
+        self.assertTrue(result)
+        self.assertEqual(len(self.tasks), 1)
+        self.assertEqual(self.tasks[0]["title"], "学习Python")
+        self.assertFalse(self.tasks[0]["completed"])
+        add_task(self.tasks,"学习C语言")
+        self.assertNotEqual(self.tasks[0]["id"],self.tasks[1]["id"])
 
-            with open(path, "w", encoding="utf-8") as f:
-                f.write("[]")
+    def test_empty_title(self):
+        result = add_task(self.tasks," ")
 
-            original = task_manager.FILE_NAME
+        self.assertFalse(result)
+        self.assertEqual(len(self.tasks),0)
 
-            try:
-                task_manager.FILE_NAME = path
-                self.assertEqual(task_manager.load_file(), [])
-            finally:
-                task_manager.FILE_NAME = original
+    def test_complete_tasks(self):
+        self.tasks = [
+            {"id": 1,
+             "title": "学习python",
+             "completed": False
+            }
+        ]
+        result1 = complete_task(self.tasks,1)
+        result2 = complete_task(self.tasks,3)
+
+        self.assertTrue(result1)
+        self.assertFalse(result2)
+
+    def test_delete_tasks(self):
+        self.tasks = [
+    {"id": 1, "title": "学习Python", "completed": False},
+    {"id": 2, "title": "学习C++", "completed": False},
+    {"id": 3, "title": "学习Git", "completed": True}
+]
+        r1 = delete_task(self.tasks,2)
+
+        self.assertTrue(r1)
+        self.assertEqual(len(self.tasks),2)
+        self.assertEqual(self.tasks[0]["id"],1)
+        self.assertEqual(self.tasks[1]["id"],3)
+        self.assertTrue(self.tasks[1]["completed"])
 
 
 if __name__ == "__main__":
