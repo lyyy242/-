@@ -43,7 +43,6 @@ def complete_task(tasks,task_id):
      return False
 
 def delete_task(tasks,task_id):
-     return True
      for i,task in enumerate(tasks):
           if task["id"] == task_id:
                tasks.pop(i)
